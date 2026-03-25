@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASCO Case – Interactive Exercise</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #2d1f5e;
+    --surface: #3d2d7a;
+    --surface2: #4a3790;
+    --border: #5a47a8;
+    --correct: #6fffc2;
+    --wrong: #ff8a8a;
+    --text: #ffffff;
+    --muted: #c0b4f0;
+    --choice-bg: #4a3a96;
+    --choice-hover: #5e4db8;
+    --btn-bg: #f7c948;
+    --btn-text: #2d1f5e;
+    --font: 'Nunito', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 16px 80px;
+  }
+
+  .wrapper { max-width: 720px; width: 100%; }
+
+  .header {
+    text-align: center;
+    margin-bottom: 36px;
+    animation: fadeDown 0.6s ease both;
+  }
+  .header .tag {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #c9bfff;
+    font-weight: 700;
+    margin-bottom: 12px;
+    background: rgba(255,255,255,0.08);
+    padding: 4px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .header h1 {
+    font-family: var(--font);
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+  .header h1 span { color: var(--btn-bg); }
+  .header p {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.6;
+    font-weight: 600;
+  }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+    animation: fadeDown 0.6s 0.1s ease both;
+  }
+  .progress-bar {
+    flex: 1; height: 5px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a78bfa, var(--btn-bg));
+    border-radius: 3px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label {
+    font-size: 12px; color: var(--muted);
+    white-space: nowrap; letter-spacing: 1px; font-weight: 700;
+  }
+
+  .chat { display: flex; flex-direction: column; gap: 18px; }
+
+  .msg { display: flex; gap: 12px; animation: slideUp 0.4s ease both; }
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+  .avatar.bot { background: rgba(255,255,255,0.12); border: 1.5px solid rgba(255,255,255,0.2); }
+  .avatar.user-av { background: var(--btn-bg); }
+
+  .bubble {
+    max-width: 80%; padding: 14px 18px; border-radius: 16px;
+    font-size: 14px; line-height: 1.7; font-weight: 700;
+  }
+  .bubble.bot {
+    background: var(--surface); border: 1.5px solid var(--border);
+    border-top-left-radius: 4px; color: #fff;
+  }
+  .bubble.user-b {
+    background: var(--surface2); border: 1.5px solid var(--border);
+    color: #fff; border-top-right-radius: 4px;
+  }
+  .bubble .q-label {
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    color: var(--btn-bg); margin-bottom: 8px; font-weight: 800;
+  }
+  .bubble strong { color: var(--btn-bg); }
+
+  .bubble.feedback-ok { background: rgba(111,255,194,0.10); border-color: var(--correct); }
+  .bubble.feedback-ok strong { color: var(--correct); }
+  .bubble.feedback-err { background: rgba(255,138,138,0.10); border-color: var(--wrong); }
+  .bubble.feedback-err strong { color: var(--wrong); }
+
+  .bubble.final-msg {
+    background: rgba(247,201,72,0.10);
+    border-color: var(--btn-bg);
+    font-size: 14px;
+  }
+
+  /* Note / reminder box */
+  .note-box {
+    background: rgba(247,201,72,0.15);
+    border: 2px dashed var(--btn-bg);
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.7;
+    color: #fff;
+    animation: slideUp 0.45s 0.1s ease both;
+  }
+  .note-box .note-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--btn-bg);
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .note-box strong { color: var(--btn-bg); }
+
+  .input-area { margin-top: 8px; animation: fadeUp 0.35s ease both; }
+
+  .choices { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .choice-btn {
+    background: var(--choice-bg); border: 1.5px solid var(--border);
+    color: #fff; font-family: var(--font); font-size: 13px;
+    font-weight: 700; padding: 11px 22px; border-radius: 10px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .choice-btn:hover {
+    background: var(--choice-hover); border-color: rgba(255,255,255,0.5);
+    transform: translateY(-2px);
+  }
+
+  .num-row { display: flex; gap: 10px; align-items: stretch; margin-top: 4px; }
+  .num-input {
+    flex: 1; background: var(--surface); border: 1.5px solid var(--border);
+    color: #fff; font-family: var(--font); font-size: 15px;
+    font-weight: 700; padding: 12px 16px; border-radius: 10px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .num-input:focus { border-color: rgba(255,255,255,0.6); }
+  .num-input::placeholder { color: var(--muted); font-weight: 600; }
+
+  .submit-btn {
+    background: var(--btn-bg); border: none; color: var(--btn-text);
+    font-family: var(--font); font-size: 13px; font-weight: 800;
+    padding: 12px 22px; border-radius: 10px; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .submit-btn:hover { background: #ffe07a; transform: translateY(-2px); }
+
+  .hint {
+    font-size: 13px; color: var(--muted); margin-top: 10px;
+    padding: 10px 14px; border-left: 2.5px solid var(--border);
+    line-height: 1.6; background: rgba(255,255,255,0.04);
+    border-radius: 0 8px 8px 0; font-weight: 600;
+  }
+  .hint strong { color: #fff; }
+
+  .restart-btn {
+    margin-top: 16px; width: 100%; background: transparent;
+    border: 1.5px solid rgba(255,255,255,0.3); color: #fff;
+    font-family: var(--font); font-size: 14px; font-weight: 800;
+    padding: 14px; border-radius: 10px; cursor: pointer; transition: all 0.2s;
+  }
+  .restart-btn:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.6); transform: translateY(-2px); }
+
+  @keyframes slideUp { from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+</style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <div class="tag">Logistics — Incoterms Exercise</div>
+    <h1>ASCO <span>Case Study</span></h1>
+    <p>Answer each question step by step to determine the basic transport cost.<br>The bot will guide you through the calculation.</p>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="progress-label" id="progressLabel">0 / 5</div>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div id="inputArea"></div>
+</div>
+
+<script>
+const CORRECT = { q1:'box', q2:360, q3:20, q4:2, q5:2630 };
+const STEPS = 5;
+const state = { step:0 };
+
+const questions = [
+  {
+    id:'q1', label:'Q1 — Rate Type',
+    ask:`Let's start by identifying the <strong>type of freight rate</strong>.<br><br>Look carefully at how the transport cost is <strong>expressed</strong> in the forwarding agent's information:<br><br><em>"Sea freight Bombay–Anvers : <strong>$1,315 per container</strong>"</em><br><br>Based on how this price is expressed, which rate type applies?`,
+    hint:`The key is the <strong>unit of pricing</strong>:<br>• Price expressed <strong>per container</strong> → <strong>Box rate</strong><br>• Price expressed <strong>per kg or per tonne</strong> → <strong>Conventional rate</strong>`,
+    type:'choice',
+    choices:[
+      {label:'📦 Box rate — price per container', value:'box'},
+      {label:'⚖️ Conventional rate — price per kg / tonne', value:'conventional'},
+    ],
+    feedbackOk:`✅ Correct! The sea freight is expressed as <strong>$1,315 per container</strong> — a flat fee per container. This is a <strong>box rate</strong>.`,
+    feedbackErr:`❌ Look at the unit: the price is <strong>$1,315 per container</strong> — not per kg or tonne. When the transport cost is expressed per container, it's a <strong>box rate</strong>.`,
+  },
+  {
+    id:'q2', label:'Q2 — Number of cardboards',
+    ask:`Good. Now let's determine the shipment volume.<br><br>The minimum order is <strong>7,200 kg net</strong>. Each cardboard has a <strong>net weight of 20 kg</strong>.<br><br>How many cardboards are needed?`,
+    hint:`Total net weight ÷ net weight per cardboard<br><strong>7,200 ÷ 20 = ?</strong>`,
+    type:'number', unit:'cardboards',
+    feedbackOk:(v)=>`✅ Correct! <strong>7,200 ÷ 20 = ${v} cardboards</strong>.`,
+    feedbackErr:(v)=>`❌ The correct answer is <strong>7,200 ÷ 20 = 360 cardboards</strong>. You entered ${v}.`,
+  },
+  {
+    id:'q3', label:'Q3 — Number of pallets',
+    ask:`The cardboards are packed on pallets with <strong>18 cardboards per pallet</strong>.<br><br>How many pallets are needed for <strong>360 cardboards</strong>?`,
+    hint:`360 ÷ 18 = ?`,
+    type:'number', unit:'pallets',
+    feedbackOk:(v)=>`✅ Correct! <strong>360 ÷ 18 = ${v} pallets</strong>.`,
+    feedbackErr:(v)=>`❌ The correct answer is <strong>360 ÷ 18 = 20 pallets</strong>. You entered ${v}.`,
+  },
+  {
+    id:'q4', label:"Q4 — Number of 20' containers",
+    ask:`Important constraint: the pallets are <strong>non-stackable</strong>. They can only be placed flat on the container floor.<br><br>A <strong>20' container</strong> fits a maximum of <strong>11 non-stackable pallets</strong> on its floor.<br><br>Note: each cardboard has a <strong>gross weight of 24.5 kg</strong> — make sure to check the weight constraint too.<br><br>We have <strong>20 pallets</strong>. How many containers are needed?`,
+    hint:`• Floor capacity: 20 ÷ 11 = 1.8 → round up<br>• Weight check: 360 × 24.5 kg = <strong>8,820 kg gross</strong> &lt; 18,200 kg max ✓<br>→ The <strong>floor area</strong> is the limiting factor here.`,
+    type:'number', unit:'container(s)',
+    feedbackOk:(v)=>`✅ Correct! Floor capacity: 20 ÷ 11 = 1.8 → <strong>${v} containers</strong>. Weight check: 360 × 24.5 = <strong>8,820 kg gross</strong>, well under the 18,200 kg limit — floor area is the constraint.`,
+    feedbackErr:(v)=>`❌ Floor capacity: 20 ÷ 11 = 1.8 → round up to <strong>2 containers</strong>. Weight: 360 × 24.5 = 8,820 kg &lt; 18,200 kg ✓ — the floor is the limiting factor. You entered ${v}.`,
+  },
+  {
+    id:'q5', label:'Q5 — Basic sea freight cost',
+    ask:`We now have all we need.<br><br>• Rate: <strong>box rate</strong> → $1,315 per container<br>• Number of containers: <strong>2</strong><br><br>What is the <strong>total basic sea freight cost</strong> (in USD)?`,
+    hint:`$1,315 × 2 containers = ?`,
+    type:'number', unit:'USD',
+    feedbackOk:(v)=>`✅ Correct! <strong>$1,315 × 2 = $${v.toLocaleString()}</strong>. That's the basic sea freight for this shipment.`,
+    feedbackErr:(v)=>`❌ The answer is <strong>$1,315 × 2 = $2,630</strong>. You entered $${v}.`,
+  },
+];
+
+function addMessage(content, role='bot', extra='') {
+  const chat = document.getElementById('chat');
+  const msg = document.createElement('div');
+  msg.className = `msg ${role}`;
+  const isBot = role === 'bot';
+  msg.innerHTML = `
+    <div class="avatar ${isBot?'bot':'user-av'}">${isBot?'🚢':'✏️'}</div>
+    <div class="bubble ${isBot?'bot':'user-b'} ${extra}">${content}</div>`;
+  chat.appendChild(msg);
+  setTimeout(()=>msg.scrollIntoView({behavior:'smooth',block:'end'}),50);
+}
+
+function updateProgress() {
+  const pct = (state.step/STEPS)*100;
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = `${state.step} / ${STEPS}`;
+}
+
+function clearInput() { document.getElementById('inputArea').innerHTML=''; }
+
+function askQuestion(q) {
+  setTimeout(()=>{
+    addMessage(`<div class="q-label">${q.label}</div>${q.ask}`);
+    renderInput(q);
+  }, 300);
+}
+
+function renderInput(q) {
+  const area = document.getElementById('inputArea');
+  area.innerHTML = '';
+  const wrap = document.createElement('div');
+  wrap.className = 'input-area';
+
+  if (q.type==='choice') {
+    const cd = document.createElement('div'); cd.className='choices';
+    q.choices.forEach(c=>{
+      const btn=document.createElement('button');
+      btn.className='choice-btn'; btn.innerHTML=c.label;
+      btn.onclick=()=>handleChoice(q,c);
+      cd.appendChild(btn);
+    });
+    wrap.appendChild(cd);
+  } else {
+    const row=document.createElement('div'); row.className='num-row';
+    const inp=document.createElement('input');
+    inp.type='number'; inp.className='num-input';
+    inp.placeholder=`Enter number of ${q.unit}…`; inp.id='numInput';
+    const btn=document.createElement('button');
+    btn.className='submit-btn'; btn.textContent='Submit →';
+    btn.onclick=()=>{ const v=parseFloat(inp.value); if(!isNaN(v)) handleNumber(q,v); };
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter') btn.click(); });
+    row.appendChild(inp); row.appendChild(btn);
+    wrap.appendChild(row);
+  }
+
+  const hint=document.createElement('div'); hint.className='hint';
+  hint.innerHTML=`💡 <strong>Hint:</strong> ${q.hint}`;
+  wrap.appendChild(hint);
+  area.appendChild(wrap);
+  setTimeout(()=>{ const ni=document.getElementById('numInput'); if(ni) ni.focus(); },400);
+}
+
+function handleChoice(q, choice) {
+  clearInput();
+  addMessage(choice.label, 'user');
+  const ok = choice.value === CORRECT[q.id];
+  setTimeout(()=>{
+    addMessage(ok?q.feedbackOk:q.feedbackErr, 'bot', ok?'feedback-ok':'feedback-err');
+    state.step++; updateProgress(); nextStep();
+  }, 400);
+}
+
+function handleNumber(q, val) {
+  clearInput();
+  addMessage(`${val} ${q.unit}`, 'user');
+  const ok = val === CORRECT[q.id];
+  setTimeout(()=>{
+    addMessage(ok?q.feedbackOk(val):q.feedbackErr(val), 'bot', ok?'feedback-ok':'feedback-err');
+    state.step++; updateProgress(); nextStep();
+  }, 400);
+}
+
+function nextStep() {
+  const idx = state.step;
+  if (idx < questions.length) {
+    setTimeout(()=>askQuestion(questions[idx]), 700);
+  } else {
+    setTimeout(()=>showEnd(), 700);
+  }
+}
+
+function showEnd() {
+  clearInput();
+  setTimeout(()=>{
+    addMessage(`🎉 <strong>Well done!</strong> You have determined all the key elements:<br><br>
+      • Rate type: <strong>Box rate</strong><br>
+      • Cardboards: <strong>360</strong> — Pallets: <strong>20</strong><br>
+      • Gross weight: <strong>8,820 kg</strong> (within the 18,200 kg limit)<br>
+      • Containers: <strong>2 × 20'</strong> (floor area is the constraint)<br>
+      • Basic sea freight: <strong>$2,630</strong><br><br>
+      You can now complete the full price quotation (CIP Anvers & DAP Juziers) on your own! 💪`, 'bot', 'final-msg');
+
+    // Note / reminder box
+    setTimeout(()=>{
+      const chat = document.getElementById('chat');
+
+      const noteWrap = document.createElement('div');
+      noteWrap.className = 'note-box';
+      noteWrap.innerHTML = `
+        <div class="note-title">📝 Before you move on</div>
+        Make sure to <strong>write down your basic sea freight cost ($2,630)</strong> before going to the next page — you will need this figure to complete the full price quotation (CIP Anvers &amp; DAP Juziers).
+      `;
+      chat.appendChild(noteWrap);
+
+      setTimeout(()=>{
+        const btnWrap = document.createElement('div');
+        btnWrap.style.animation = 'slideUp 0.4s ease both';
+        btnWrap.innerHTML = `<button class="restart-btn" onclick="restart()">↩ Restart Exercise</button>`;
+        chat.appendChild(btnWrap);
+        setTimeout(()=>btnWrap.scrollIntoView({behavior:'smooth',block:'end'}),100);
+      }, 300);
+
+    }, 500);
+  }, 300);
+}
+
+function restart() {
+  state.step = 0;
+  document.getElementById('chat').innerHTML='';
+  document.getElementById('inputArea').innerHTML='';
+  updateProgress(); start();
+}
+
+function start() {
+  setTimeout(()=>{
+    addMessage(`👋 Hello! I'm your logistics assistant for the <strong>ASCO Case Study</strong>.<br><br>We'll work through <strong>5 key questions</strong> to determine the basic transport cost. Read each question carefully — hints are available if you need them!`);
+    state.step=0; updateProgress();
+    setTimeout(()=>askQuestion(questions[0]), 800);
+  }, 300);
+}
+
+start();
+</script>
+</body>
+</html>
